@@ -2,12 +2,11 @@
 这是一行新建文件的尝试
 我在作业里遇到的第一个问题是不会用cmake，但是求助ai还是很快的
 不过最大的问题是无法git push origin main。首先是最传统的https模式，一直提示：
-“philip@philip-ThinkBook-16p-G6-IAX:~/文档/MyLinuxCode/RMHomework_hzf/0_CMake/Tas
+{“philip@philip-ThinkBook-16p-G6-IAX:~/文档/MyLinuxCode/RMHomework_hzf/0_CMake/Tas
 k_0/build$ git push origin main
-fatal: 无法访问 'https://github.com/philiphouzhenfei/RMHomework_hzf.git/'：server certificate verification failed. CAfile: none CRLfile: none”
-更新ca证书没有用，最后ai根据提示
-{
-“philip@philip-ThinkBook-16p-G6-IAX:~/文档/MyLinuxCode/RMHomework_hzf/0_CMake/Tas
+fatal: 无法访问 'https://github.com/philiphouzhenfei/RMHomework_hzf.git/'：server certificate verification failed. CAfile: none CRLfile: none”}
+更新ca证书没有用，最后ai根据提示.
+{“philip@philip-ThinkBook-16p-G6-IAX:~/文档/MyLinuxCode/RMHomework_hzf/0_CMake/Tas
 k_0/build$ curl -v https://github.com/philiphouzhenfei/RMHomework_hzf.git
 * Host github.com:443 was resolved.
 * IPv6: (none)
