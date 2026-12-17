@@ -14,12 +14,12 @@ void OutlineDraw(Mat &bgr, Mat &img_done);
 
 int main()
 {
-    string path = "../test/testR2.png";
+    string path = "../test/testB2.png";
     Mat img = imread(path);
-    //int color_checked;
-
+    
+    int color_checked;
     // cin >> color_checked; // 输入1:红;0:蓝;
-    //color_checked = 0; // 请在完成程序设计后删除本行
+    color_checked = 0; // 请在完成程序设计后删除本行
 
     // 滑块
     //  namedWindow("Trackbars", (700, 200));
@@ -30,9 +30,14 @@ int main()
     {
         Mat imgB = imread(path),imgR=imread(path),img1=imread(path); // 原始图像的副本
         Mat img_preprocessed,img_preprocessed1,img_preprocessed2;    // 预处理图片
-        preprocess(imgB, img_preprocessed1, 0);//blue
-        preprocess(imgR, img_preprocessed2, 1);//read
-        cv::add(img_preprocessed1,img_preprocessed2,img_preprocessed);
+        preprocess(img1, img_preprocessed, color_checked);
+
+        //preprocess(imgB, img_preprocessed1, 0);//blue
+        //preprocess(imgR, img_preprocessed2, 1);//read
+        
+        //cv::add(img_preprocessed1,img_preprocessed2,img_preprocessed);//
+        
+        
         OutlineDraw(img1, img_preprocessed);
         imshow("image", img1);
         imshow("img_preprocessed", img_preprocessed);
