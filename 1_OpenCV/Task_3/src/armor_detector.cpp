@@ -14,12 +14,12 @@ void OutlineDraw(Mat &bgr, Mat &img_done);
 
 int main()
 {
-    string path = "../test/testR1.png";
+    string path = "../test/testR2.png";
     Mat img = imread(path);
-    int color_checked;
+    //int color_checked;
 
     // cin >> color_checked; // 输入1:红;0:蓝;
-    color_checked = 1; // 请在完成程序设计后删除本行
+    //color_checked = 0; // 请在完成程序设计后删除本行
 
     // 滑块
     //  namedWindow("Trackbars", (700, 200));
@@ -28,9 +28,11 @@ int main()
     // 预处理
     //  while (true)
     {
-        Mat img1 = imread(path); // 原始图像的副本
-        Mat img_preprocessed;    // 预处理图片
-        preprocess(img1, img_preprocessed, color_checked);
+        Mat imgB = imread(path),imgR=imread(path),img1=imread(path); // 原始图像的副本
+        Mat img_preprocessed,img_preprocessed1,img_preprocessed2;    // 预处理图片
+        preprocess(imgB, img_preprocessed1, 0);//blue
+        preprocess(imgR, img_preprocessed2, 1);//read
+        cv::add(img_preprocessed1,img_preprocessed2,img_preprocessed);
         OutlineDraw(img1, img_preprocessed);
         imshow("image", img1);
         imshow("img_preprocessed", img_preprocessed);
@@ -67,7 +69,7 @@ void preprocess(Mat &bgr, Mat &img_done, int flag)
 
     Mat kernal = getStructuringElement(MORPH_RECT, Size(7, 7)); // 开运算,去除噪点
     erode(img_done, img_done, kernal);
-    dilate(img_done, img_done, kernal);
+    // dilate(img_done, img_done, kernal);
     kernal = getStructuringElement(MORPH_RECT, Size(15, 15)); // 闭运算,去除空心
     dilate(img_done, img_done, kernal);
     erode(img_done, img_done, kernal);
@@ -132,13 +134,17 @@ void OutlineDraw(Mat &bgr, Mat &img_done)
             // 多个相同最值时取 x 平均值
             Point top_pt(cvRound((double)sum_x_min / cnt_min), min_y);
             Point bottom_pt(cvRound((double)sum_x_max / cnt_max), max_y);
-
+            
+            //cout << ((double)sum_x_min / cnt_min) << min_y << endl;
+            //cout << ((double)sum_x_max / cnt_max) << max_y << endl;
+            
+            
             endpoints.push_back({top_pt, bottom_pt});
 
             // 绘制上下端点（绿色圆点）及中轴线
-            circle(bgr, top_pt, 3, Scalar(0, 255, 0), -1);
-            circle(bgr, bottom_pt, 3, Scalar(0, 255, 0), -1);
-            line(bgr, top_pt, bottom_pt, Scalar(0, 255, 0), 1);
+            circle(bgr, top_pt, 2, Scalar(0, 255, 0), -1);
+            circle(bgr, bottom_pt, 2, Scalar(0, 255, 0), -1);
+            // line(bgr, top_pt, bottom_pt, Scalar(0, 255, 0), 1);
         }
     }
 
