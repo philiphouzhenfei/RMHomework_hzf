@@ -193,10 +193,11 @@ void Pair(Mat &bgr, vector<LightBar> &bars)
         int j;
         float score; // 越小越优
     };
-
+    // 颜色组
     const Scalar armorColors[2] = {Scalar(255, 255, 0), Scalar(0, 128, 255)};
+    // 角标名
     const char *cornerNames[4] = {"TL", "BL", "BR", "TR"};
-
+    // 候选组
     vector<Candidate> candidates;
     int n = (int)bars.size();
 
@@ -312,26 +313,22 @@ void Pair(Mat &bgr, vector<LightBar> &bars)
             }
 
             // 加权评分：越小越优
-            float score = tiltDiff / 20.f 
-                        + (maxLen / minLen - 1.f) * 2.0f 
-                        + fabs(distRatio - 1.8f) * 0.3f 
-                        + vertical / avgLen * 1.0f 
-                        + (topAng + botAng) / 180.f * 0.6f 
-                        + parAng / 90.f * 0.6f;
+            float score = tiltDiff / 20.f + (maxLen / minLen - 1.f) * 2.0f + fabs(distRatio - 1.8f) * 0.3f + vertical / avgLen * 1.0f + (topAng + botAng) / 180.f * 0.6f + parAng / 90.f * 0.6f;
 
             candidates.push_back({i, j, score});
         }
     }
 
-    //排序，按分数升序
+    // 排序，按分数升序
     sort(candidates.begin(), candidates.end(),
-         [](const Candidate &x, const Candidate &y) {
+         [](const Candidate &x, const Candidate &y)
+         {
              return x.score < y.score;
          });
 
-    //是否配对数组
+    // 是否配对数组
     vector<bool> used(bars.size(), false);
-    //装甲板信息
+    // 装甲板信息
     struct ArmorItem
     {
         vector<Point2f> corners; // 顺序：左上、左下、右下、右上
@@ -339,7 +336,84 @@ void Pair(Mat &bgr, vector<LightBar> &bars)
         int color;
         float score;
     };
+    // 定义合格装甲板组
     vector<ArmorItem> armors;
+    // 按照得分写入信息
+    for (const Candidate &cand : candidates)
+    {
+        if (used[cand.i] || used[cand.j]) // 如果任一灯条已用，跳过
+        {
+            continue;
+        }
 
+        const LightBar *left = &bars[cand.i];
+        const LightBar *right = &bars[cand.j];
 
+        // 按中心 x 确定左右
+        if (left->center.x > right->center.x)
+        {
+            swap(left, right);
+        }
+
+        ArmorItem armor;
+        armor.color = left->color;
+        armor.score = cand.score;
+        // 顶点顺序：左上、左下、右下、右上
+        armor.corners = {
+            Point2f(left->top),     // 左上
+            Point2f(left->bottom),  // 左下
+            Point2f(right->bottom), // 右下
+            Point2f(right->top)     // 右上
+        };
+        armor.center = (armor.corners[0] + armor.corners[1] +
+                        armor.corners[2] + armor.corners[3]) *
+                       0.25f;
+        // 写入
+        armors.push_back(armor);
+        used[cand.i] = true;
+        used[cand.j] = true;
+    }
+    // 绘制装甲板四角点连线、中心点与调试信息
+    for (size_t k = 0; k < armors.size(); k++)
+    {
+        const ArmorItem &a = armors[k];
+        // 选择适合的颜色
+        const Scalar c = armorColors[a.color];
+        // 四角点连线
+        for (int t = 0; t < 4; ++t)
+        {
+            line(bgr, a.corners[t], a.corners[(t + 1) % 4], c, 1);
+        }
+        // 中心点
+        circle(bgr, a.center, 2, Scalar(0, 255, 0), -1);
+        circle(bgr, a.center, 3, c, 2);
+
+        // 角点标注
+        for (int t = 0; t < 4; ++t)
+        {
+            putText(bgr, cornerNames[t], a.corners[t] + Point2f(5.f, -5.f),
+                    FONT_HERSHEY_SIMPLEX, 0.45, Scalar(255, 255, 255), 1);
+        }
+
+        // 装甲板标签
+        float topY = min(min(a.corners[0].y, a.corners[1].y),
+                         min(a.corners[2].y, a.corners[3].y)); // 找到最小的角点y
+        Point labelOrg(cvRound(a.corners[0].x), cvRound(topY - 28));
+        putText(bgr, string("Armor") + to_string(k) + (a.color == 0 ? "-BLUE" : "-RED"),
+                labelOrg, FONT_HERSHEY_SIMPLEX, 0.6, c, 2);
+
+        cout << "[Armor] id=" << k << " color=" << (a.color == 0 ? "BLUE" : "RED")
+             << " TL=(" << a.corners[0].x << "," << a.corners[0].y << ")"
+             << " BL=(" << a.corners[1].x << "," << a.corners[1].y << ")"
+             << " BR=(" << a.corners[2].x << "," << a.corners[2].y << ")"
+             << " TR=(" << a.corners[3].x << "," << a.corners[3].y << ")"
+             << " center=(" << a.center.x << "," << a.center.y << ")"
+             << " score=" << a.score << endl;
+        /* code */
+    }
+
+    if (armors.empty())
+    {
+        cout << "[Armor] 未检测到装甲板" << endl;
+    }
 }
