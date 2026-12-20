@@ -23,7 +23,7 @@ void Pair(Mat &bgr, vector<LightBar> &bars);
 
 int main()
 {
-    string path = "../test/videoimage/frame_2450.png";
+    string path = "../test/testR1.png";
     Mat img = imread(path);
 
     int color_checked;
