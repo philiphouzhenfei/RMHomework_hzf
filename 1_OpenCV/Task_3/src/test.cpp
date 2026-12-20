@@ -25,12 +25,12 @@ void Pair(Mat &bgr, vector<LightBar> &bars);
 int main()
 {
     timeval start, end;
+
+    string path = "../test/testB1.png";
+    Mat img = imread(path);
     gettimeofday(&start, NULL);
 
-    string path = "../test/testR1.png";
-    Mat img = imread(path);
-
-    int color_checked;
+    //int color_checked;
     // cin >> color_checked; // 输入1:红;0:蓝;
     // color_checked = 0; // 请在完成程序设计后删除本行
 
@@ -50,7 +50,7 @@ int main()
         preprocess(imgB, img_preprocessed0, 0); // blue
         preprocess(imgR, img_preprocessed1, 1); // read
 
-        cv::add(img_preprocessed0, img_preprocessed1, img_preprocessed); //
+        //cv::add(img_preprocessed0, img_preprocessed1, img_preprocessed); //
         // cv::add(img1,imgB,imgR);
 
         OutlineDraw(img1, img_preprocessed0, 0, bars);
@@ -65,7 +65,7 @@ int main()
 
         Pair(img1, bars);
 
-        //imshow("image", img1);
+        imshow("image", img1);
         //imshow("img_preprocessed", img_preprocessed);
 
         gettimeofday(&end, NULL);
@@ -83,12 +83,12 @@ int main()
 /// @param flag 颜色标签
 void preprocess(Mat &bgr, Mat &img_done, int flag)
 {
-    Mat blur;
-    GaussianBlur(bgr, blur, Size(3, 3), 3, 0);
+    //Mat blur;
+    //GaussianBlur(bgr, blur, Size(3, 3), 3, 0);
     // imshow("blur",blur);
 
     vector<Mat> ch;
-    split(blur, ch);
+    split(bgr, ch);
 
     if (1 == flag)
     {
@@ -105,7 +105,7 @@ void preprocess(Mat &bgr, Mat &img_done, int flag)
     Mat kernal = getStructuringElement(MORPH_RECT, Size(3, 3)); // 开运算,去除噪点
     erode(img_done, img_done, kernal);
     dilate(img_done, img_done, kernal);
-    kernal = getStructuringElement(MORPH_RECT, Size(5, 9)); // 闭运算,去除空心
+    kernal = getStructuringElement(MORPH_RECT, Size(15, 15)); // 闭运算,去除空心
     dilate(img_done, img_done, kernal);
     erode(img_done, img_done, kernal);
 }
