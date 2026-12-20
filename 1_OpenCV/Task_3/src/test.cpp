@@ -6,6 +6,7 @@
 #include <climits>
 #include <cmath>
 #include <algorithm>
+#include <sys/time.h>
 using namespace cv;
 using namespace std;
 
@@ -23,6 +24,9 @@ void Pair(Mat &bgr, vector<LightBar> &bars);
 
 int main()
 {
+    timeval start, end;
+    gettimeofday(&start, NULL);
+
     string path = "../test/testR1.png";
     Mat img = imread(path);
 
@@ -39,7 +43,7 @@ int main()
     // 预处理
     //  while (true)
     {
-        Mat imgB = imread(path), imgR = imread(path), img1 = imread(path); // 原始图像的副本
+        Mat imgB = img.clone(), imgR = img.clone(), img1 = img.clone(); // 原始图像的副本
         Mat img_preprocessed, img_preprocessed0, img_preprocessed1;        // 预处理图片
         // preprocess(img1, img_preprocessed, color_checked);
 
@@ -61,8 +65,12 @@ int main()
 
         Pair(img1, bars);
 
-        imshow("image", img1);
-        imshow("img_preprocessed", img_preprocessed);
+        //imshow("image", img1);
+        //imshow("img_preprocessed", img_preprocessed);
+
+        gettimeofday(&end, NULL);
+        std::cout << (end.tv_sec-start.tv_sec)*1e3+(-start.tv_usec + end.tv_usec) * 1e-3 << std::endl;
+
         waitKey(0);
     }
 
@@ -91,13 +99,13 @@ void preprocess(Mat &bgr, Mat &img_done, int flag)
         subtract(ch[0], ch[2], img_done);
     }
 
-    GaussianBlur(img_done, img_done, Size(3, 3), 3, 3);
+    //GaussianBlur(img_done, img_done, Size(3, 3), 3, 3);
     threshold(img_done, img_done, difmin, 255, THRESH_BINARY); // 二值化
 
     Mat kernal = getStructuringElement(MORPH_RECT, Size(3, 3)); // 开运算,去除噪点
     erode(img_done, img_done, kernal);
     dilate(img_done, img_done, kernal);
-    kernal = getStructuringElement(MORPH_RECT, Size(15, 15)); // 闭运算,去除空心
+    kernal = getStructuringElement(MORPH_RECT, Size(5, 9)); // 闭运算,去除空心
     dilate(img_done, img_done, kernal);
     erode(img_done, img_done, kernal);
 }

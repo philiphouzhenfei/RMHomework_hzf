@@ -3,15 +3,16 @@
 #include <opencv2/imgproc.hpp>
 #include <iostream>
 #include <vector>
-
+#include <sys/time.h>
 std::vector<std::vector<cv::Point2i>> Detect(const cv::Mat& bgr);
 
 int main()
 {
+    
     std::string path = "../imgs/blue_straight_ahead.png";
     cv::Mat img = cv::imread(path);
     if (img.empty()) return -1;
-
+    
     auto armors = Detect(img);
 
     cv::Mat vis = img.clone();
