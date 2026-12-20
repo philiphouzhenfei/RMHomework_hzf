@@ -23,7 +23,7 @@ void Pair(Mat &bgr, vector<LightBar> &bars);
 
 int main()
 {
-    string path = "../test/testR3.png";
+    string path = "../test/videoimage/frame_2450.png";
     Mat img = imread(path);
 
     int color_checked;
@@ -94,7 +94,7 @@ void preprocess(Mat &bgr, Mat &img_done, int flag)
     GaussianBlur(img_done, img_done, Size(3, 3), 3, 3);
     threshold(img_done, img_done, difmin, 255, THRESH_BINARY); // 二值化
 
-    Mat kernal = getStructuringElement(MORPH_RECT, Size(7, 7)); // 开运算,去除噪点
+    Mat kernal = getStructuringElement(MORPH_RECT, Size(3, 3)); // 开运算,去除噪点
     erode(img_done, img_done, kernal);
     dilate(img_done, img_done, kernal);
     kernal = getStructuringElement(MORPH_RECT, Size(15, 15)); // 闭运算,去除空心
