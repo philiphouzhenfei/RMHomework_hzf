@@ -34,11 +34,11 @@ std::vector<std::vector<cv::Point2i>> Detect(const cv::Mat& bgr);
 /// @param flag 颜色标签
 void preprocess(Mat &bgr, Mat &img_done, int flag)
 {
-    Mat blur;
-    GaussianBlur(bgr, blur, Size(3, 3), 3, 0);
+    //Mat blur;
+    //GaussianBlur(bgr, blur, Size(3, 3), 3, 0);
 
     vector<Mat> ch;
-    split(blur, ch);
+    split(bgr, ch);
 
     if (1 == flag)
     {
@@ -49,7 +49,7 @@ void preprocess(Mat &bgr, Mat &img_done, int flag)
         subtract(ch[0], ch[2], img_done);
     }
 
-    GaussianBlur(img_done, img_done, Size(3, 3), 3, 3);
+    //GaussianBlur(img_done, img_done, Size(3, 3), 3, 3);
     threshold(img_done, img_done, difmin, 255, THRESH_BINARY); // 二值化
 
     Mat kernal = getStructuringElement(MORPH_RECT, Size(3, 3)); // 开运算,去除噪点
